@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buzzer Round: Maths - Grade 4</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        font-family:'Arial', sans-serif;
+        background: radial-gradient(circle at top, #1a237e 0%, #0d1333 100%);
+        min-height:100vh;
+        overflow-x:hidden;
+    }
+    .top-bar {
+        background: linear-gradient(90deg,#f9a825,#e65100);
+        padding:14px 24px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        box-shadow:0 3px 12px rgba(0,0,0,0.4);
+    }
+    .top-bar h1 { color:white; font-size:1.6em; text-shadow:2px 2px 4px rgba(0,0,0,0.4); }
+    .game-subtitle { color:#fff3e0; font-size:1em; font-weight:bold; }
+
+    /* START SCREEN */
+    #startScreen {
+        max-width:900px;
+        margin:40px auto;
+        background:white;
+        border-radius:20px;
+        padding:40px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.35);
+        text-align:center;
+    }
+    #startScreen h2 { color:#e65100; font-size:2em; margin-bottom:20px; }
+    .rules-box {
+        background:#fff8e1;
+        border:3px dashed #f9a825;
+        border-radius:14px;
+        padding:20px;
+        text-align:left;
+        margin:20px 0;
+        font-size:1.05em;
+        line-height:1.7;
+        color:#3e2723;
+    }
+    .rules-box b { color:#e65100; }
+    #startScreen button, #playAgainBtn {
+        background:linear-gradient(90deg,#e65100,#ffb300);
+        color:white;
+        border:none;
+        padding:16px 46px;
+        font-size:1.3em;
+        font-weight:bold;
+        border-radius:50px;
+        cursor:pointer;
+        margin-top:10px;
+        box-shadow:0 6px 16px rgba(230,81,0,0.5);
+        transition:transform 0.15s;
+    }
+    #startScreen button:hover, #playAgainBtn:hover { transform:scale(1.05); }
+
+    /* GAME SCREEN */
+    #gameScreen { display:none; max-width:1100px; margin:20px auto; padding:0 16px 40px; }
+
+    .scoreboard {
+        display:flex;
+        justify-content:space-between;
+        gap:16px;
+        margin-bottom:18px;
+    }
+    .team-card {
+        flex:1;
+        border-radius:16px;
+        padding:14px 18px;
+        color:white;
+        text-align:center;
+        box-shadow:0 4px 14px rgba(0,0,0,0.4);
+        transition:box-shadow 0.3s, transform 0.3s;
+    }
+    .team-card.team1 { background:linear-gradient(135deg,#c62828,#ef5350); }
+    .team-card.team2 { background:linear-gradient(135deg,#1565c0,#42a5f5); }
+    .team-card.buzzed { transform:scale(1.05); box-shadow:0 0 0 5px gold, 0 8px 20px rgba(0,0,0,0.5); }
+    .team-card .tname { font-size:1.2em; font-weight:bold; }
+    .team-card .tscore { font-size:2.2em; font-weight:bold; margin:6px 0; }
+    .team-card .tmeta { font-size:0.9em; opacity:0.95; }
+
+    .round-indicator {
+        text-align:center;
+        color:#ffe082;
+        font-weight:bold;
+        margin-bottom:14px;
+        font-size:1.05em;
+    }
+
+    /* QUESTION STAGE */
+    .stage {
+        background:#0d1333;
+        border:3px solid #ffb300;
+        border-radius:20px;
+        padding:30px;
+        box-shadow:0 8px 24px rgba(0,0,0,0.5), inset 0 0 40px rgba(255,179,0,0.08);
+        margin-bottom:20px;
+    }
+    .status-banner {
+        text-align:center;
+        font-size:1.3em;
+        font-weight:bold;
+        color:#ffd54f;
+        margin-bottom:16px;
+        min-height:1.6em;
+    }
+    .buzz-timer-outer {
+        width:100%;
+        height:12px;
+        background:#222a4d;
+        border-radius:10px;
+        overflow:hidden;
+        margin-bottom:20px;
+    }
+    .buzz-timer-inner {
+        height:100%;
+        background:linear-gradient(90deg,#43a047,#c0ca33);
+        width:100%;
+        transition:width 1s linear, background 0.3s;
+    }
+    .question-text {
+        font-size:1.8em;
+        font-weight:bold;
+        text-align:center;
+        color:#ffffff;
+        margin-bottom:26px;
+        min-height:1.5em;
+    }
+
+    .buzzer-row {
+        display:flex;
+        gap:20px;
+        margin-bottom:24px;
+    }
+    .buzzer-btn {
+        flex:1;
+        padding:26px 10px;
+        font-size:1.5em;
+        font-weight:bold;
+        border:none;
+        border-radius:16px;
+        color:white;
+        cursor:pointer;
+        transition:transform 0.15s, opacity 0.3s;
+        box-shadow:0 6px 14px rgba(0,0,0,0.4);
+    }
+    .buzzer-btn.t1 { background:linear-gradient(135deg,#c62828,#ef5350); }
+    .buzzer-btn.t2 { background:linear-gradient(135deg,#1565c0,#42a5f5); }
+    .buzzer-btn:hover:not(:disabled) { transform:scale(1.03); }
+    .buzzer-btn:disabled { opacity:0.35; cursor:default; }
+
+    .options-grid {
+        display:grid;
+        grid-template-columns:repeat(3,1fr);
+        gap:16px;
+    }
+    .option-btn {
+        background:#1b2454;
+        border:3px solid #3949ab;
+        border-radius:14px;
+        padding:20px 10px;
+        font-size:1.3em;
+        font-weight:bold;
+        color:#e8eaf6;
+        cursor:pointer;
+        transition:all 0.2s;
+    }
+    .option-btn:hover:not(:disabled) { border-color:#ffb300; background:#25306b; transform:translateY(-2px); }
+    .option-btn:disabled { cursor:default; opacity:0.55; }
+    .option-btn.correct { background:#2e7d32; border-color:#66bb6a; color:white; opacity:1; }
+    .option-btn.wrong { background:#b71c1c; border-color:#ef5350; color:white; opacity:1; }
+    .option-btn.locked { opacity:0.3; }
+
+    .feedback-msg {
+        text-align:center;
+        font-size:1.4em;
+        font-weight:bold;
+        margin-top:18px;
+        min-height:1.4em;
+    }
+    .feedback-msg.success { color:#81c784; }
+    .feedback-msg.fail { color:#e57373; }
+    .feedback-msg.steal { color:#ffd54f; }
+
+    /* END SCREEN */
+    #endScreen {
+        display:none;
+        max-width:800px;
+        margin:60px auto;
+        background:white;
+        border-radius:20px;
+        padding:44px;
+        text-align:center;
+        box-shadow:0 10px 30px rgba(0,0,0,0.4);
+    }
+    #endScreen h2 { font-size:2.4em; margin-bottom:14px; color:#e65100; }
+    #endScreen .final-score { font-size:1.5em; margin:18px 0; color:#3e2723; font-weight:bold; }
+    #endScreen .reason { font-size:1.1em; color:#666; margin-bottom:20px; }
+
+    @media (max-width:700px) {
+        .options-grid { grid-template-columns:1fr; }
+        .buzzer-row { flex-direction:column; }
+        .top-bar h1 { font-size:1.2em; }
+        .question-text { font-size:1.4em; }
+    }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <h1>🔔 BUZZER ROUND 🔔</h1>
+    <div class="game-subtitle">Mathematics Challenge - Grade 4</div>
+</div>
+
+<div id="startScreen">
+    <h2>🔔 Buzzer Round: Maths - Class 4 🔔</h2>
+    <div class="rules-box">
+        <b>How to Play:</b><br><br>
+        📢 The SAME question is shown to both teams at once.<br><br>
+        🔔 Whichever team <b>buzzes in first</b> gets the first chance to answer (10 seconds to buzz).<br><br>
+        ✅ <b>Correct answer</b> = <b>+3 points</b> for that team.<br><br>
+        ❌ <b>Wrong answer</b> = that option is eliminated, and the <b>other team gets to STEAL</b> the point (8 seconds, worth <b>+2 points</b> if correct).<br><br>
+        ⏱️ If nobody buzzes in time, the correct answer is revealed and no one scores.<br><br>
+        🏆 After <b>10 questions</b>, the team with the higher score wins!
+    </div>
+    <button onclick="startGame()">🔔 Start the Buzzer Round</button>
+</div>
+
+<div id="gameScreen">
+    <div class="scoreboard">
+        <div class="team-card team1" id="team1Card">
+            <div class="tname">🟥 Team 1</div>
+            <div class="tscore" id="team1ScoreDisplay">0</div>
+            <div class="tmeta">Buzzed in first: <span id="team1BuzzCount">0</span> times</div>
+        </div>
+        <div class="team-card team2" id="team2Card">
+            <div class="tname">🟦 Team 2</div>
+            <div class="tscore" id="team2ScoreDisplay">0</div>
+            <div class="tmeta">Buzzed in first: <span id="team2BuzzCount">0</span> times</div>
+        </div>
+    </div>
+
+    <div class="round-indicator">Question <span id="roundNum">1</span> of <span id="totalRounds">10</span></div>
+
+    <div class="stage">
+        <div class="status-banner" id="statusBanner">Get ready...</div>
+        <div class="buzz-timer-outer"><div class="buzz-timer-inner" id="timerBar"></div></div>
+        <div class="question-text" id="questionText">Loading question...</div>
+
+        <div class="buzzer-row" id="buzzerRow">
+            <button class="buzzer-btn t1" id="buzzBtn1" onclick="pressBuzzer('team1')">🔔 TEAM 1 BUZZ!</button>
+            <button class="buzzer-btn t2" id="buzzBtn2" onclick="pressBuzzer('team2')">🔔 TEAM 2 BUZZ!</button>
+        </div>
+
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback-msg" id="feedbackMsg"></div>
+    </div>
+</div>
+
+<div id="endScreen">
+    <h2 id="endTitle">🏆 Round Over!</h2>
+    <div class="reason" id="endReason"></div>
+    <div class="final-score" id="endScore"></div>
+    <button id="playAgainBtn" onclick="location.reload()">🔄 Play Again (New Set)</button>
+</div>
+
+<script>
+    const questionSets = [
+        // Set 1 - Number Sense & Place Value
+        [
+            { question: "What is the place value of 7 in 4,732?", answer: "700", wrongOptions: ["70", "7"] },
+            { question: "What comes just after 4,999?", answer: "5,000", wrongOptions: ["4,998", "5,001"] },
+            { question: "What comes just before 8,000?", answer: "7,999", wrongOptions: ["7,998", "8,001"] },
+            { question: "Which number is greater: 5,678 or 5,687?", answer: "5,687", wrongOptions: ["5,678", "They are equal"] },
+            { question: "Write 3,000 + 400 + 20 + 5 as a number:", answer: "3,425", wrongOptions: ["3,245", "3,452"] },
+            { question: "In 6,208, what is the value of the digit 2?", answer: "200", wrongOptions: ["20", "2"] },
+            { question: "Round 4,678 to the nearest hundred:", answer: "4,700", wrongOptions: ["4,600", "4,680"] },
+            { question: "Round 3,241 to the nearest thousand:", answer: "3,000", wrongOptions: ["3,200", "4,000"] },
+            { question: "Which is the smallest 4-digit number?", answer: "1,000", wrongOptions: ["1,111", "9,999"] },
+            { question: "Which is the greatest 4-digit number?", answer: "9,999", wrongOptions: ["9,000", "1,000"] }
+        ],
+        // Set 2 - Addition & Subtraction
+        [
+            { question: "318 + 578 = ?", answer: "896", wrongOptions: ["914", "921"] },
+            { question: "886 - 624 = ?", answer: "262", wrongOptions: ["256", "274"] },
+            { question: "164 + 529 = ?", answer: "693", wrongOptions: ["716", "711"] },
+            { question: "637 - 219 = ?", answer: "418", wrongOptions: ["433", "422"] },
+            { question: "566 + 780 = ?", answer: "1346", wrongOptions: ["1327", "1352"] },
+            { question: "518 - 432 = ?", answer: "86", wrongOptions: ["95", "90"] },
+            { question: "277 + 170 = ?", answer: "447", wrongOptions: ["428", "437"] },
+            { question: "896 - 254 = ?", answer: "642", wrongOptions: ["648", "656"] },
+            { question: "390 + 226 = ?", answer: "616", wrongOptions: ["605", "627"] },
+            { question: "994 - 847 = ?", answer: "147", wrongOptions: ["142", "152"] }
+        ],
+        // Set 3 - Multiplication & Division
+        [
+            { question: "61 × 5 = ?", answer: "305", wrongOptions: ["292", "298"] },
+            { question: "476 ÷ 7 = ?", answer: "68", wrongOptions: ["74", "63"] },
+            { question: "46 × 2 = ?", answer: "92", wrongOptions: ["87", "100"] },
+            { question: "99 ÷ 9 = ?", answer: "11", wrongOptions: ["6", "13"] },
+            { question: "40 × 7 = ?", answer: "280", wrongOptions: ["300", "274"] },
+            { question: "371 ÷ 7 = ?", answer: "53", wrongOptions: ["49", "45"] },
+            { question: "25 × 4 = ?", answer: "100", wrongOptions: ["95", "92"] },
+            { question: "194 ÷ 2 = ?", answer: "97", wrongOptions: ["91", "90"] },
+            { question: "32 × 2 = ?", answer: "64", wrongOptions: ["50", "82"] },
+            { question: "155 ÷ 5 = ?", answer: "31", wrongOptions: ["37", "29"] }
+        ],
+        // Set 4 - Fractions & Money
+        [
+            { question: "In the fraction 4/9, which number is the numerator?", answer: "4", wrongOptions: ["9", "13"] },
+            { question: "In the fraction 4/9, which number is the denominator?", answer: "9", wrongOptions: ["4", "5"] },
+            { question: "Which fraction represents 'one-third'?", answer: "1/3", wrongOptions: ["3/1", "1/2"] },
+            { question: "Which is bigger: 1/3 or 1/6?", answer: "1/3", wrongOptions: ["1/6", "They are equal"] },
+            { question: "₹20 note + ₹10 note + ₹5 coin = ₹?", answer: "35", wrongOptions: ["30", "40"] },
+            { question: "If an eraser costs ₹6, how much do 7 erasers cost?", answer: "42", wrongOptions: ["36", "48"] },
+            { question: "₹500 - ₹175 = ₹?", answer: "325", wrongOptions: ["335", "315"] },
+            { question: "Which fraction shows 5 parts out of 8 equal parts?", answer: "5/8", wrongOptions: ["8/5", "3/8"] },
+            { question: "How many 20 paise coins make ₹4?", answer: "20", wrongOptions: ["10", "40"] },
+            { question: "If you have ₹250 and spend ₹95, how much is left?", answer: "155", wrongOptions: ["145", "165"] }
+        ],
+        // Set 5 - Factors, Multiples, Patterns & Time
+        [
+            { question: "Which is a multiple of 9?", answer: "27", wrongOptions: ["24", "30"] },
+            { question: "Which is a factor of 24?", answer: "6", wrongOptions: ["5", "9"] },
+            { question: "What comes next in the pattern: 4, 8, 12, 16, ___?", answer: "20", wrongOptions: ["18", "24"] },
+            { question: "Which is a prime number?", answer: "13", wrongOptions: ["12", "15"] },
+            { question: "How many factors does 9 have (1, 3, 9)?", answer: "3", wrongOptions: ["2", "4"] },
+            { question: "How many minutes are there in 2 hours?", answer: "120", wrongOptions: ["100", "150"] },
+            { question: "1 kilogram is equal to how many grams?", answer: "1000", wrongOptions: ["100", "500"] },
+            { question: "A bus leaves at 9:20 and the journey takes 40 minutes. What time does it arrive?", answer: "10:00", wrongOptions: ["9:50", "10:10"] },
+            { question: "A vendor had 72 oranges. He sold them equally in 8 baskets. How many in each basket?", answer: "9", wrongOptions: ["8", "10"] },
+            { question: "How many days are there in the month of April?", answer: "30", wrongOptions: ["29", "31"] }
+        ]
+    ];
+
+
+    // ---------- Game State ----------
+    const TOTAL_ROUNDS = 10;
+    const BUZZ_TIME = 10;
+    const ANSWER_TIME = 8;
+    const STEAL_TIME = 8;
+
+    let team1Score = 0, team2Score = 0;
+    let team1BuzzWins = 0, team2BuzzWins = 0;
+    let currentRound = 0;
+    let currentQuestions = [];
+    let currentQ = null;
+    let buzzedTeam = null;
+    let stealTeam = null;
+    let gameEnded = false;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let phase = 'buzzing'; // 'buzzing' | 'answering' | 'stealing' | 'resolved'
+
+    let usedSets = [];
+
+    function shuffleArray(array) {
+        const shuffled = [...array];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled;
+    }
+
+    function createRandomOptions(correctAnswer, wrongOptions) {
+        return shuffleArray([correctAnswer, ...wrongOptions]);
+    }
+
+    function getNewSetIndex() {
+        if (usedSets.length >= questionSets.length) { usedSets = []; }
+        let available = questionSets.map((_, i) => i).filter(i => !usedSets.includes(i));
+        let idx = available[Math.floor(Math.random() * available.length)];
+        usedSets.push(idx);
+        return idx;
+    }
+
+    function prepareQuestions() {
+        const setIndex = getNewSetIndex();
+        currentQuestions = questionSets[setIndex].map(q => ({
+            question: q.question,
+            answer: q.answer,
+            options: createRandomOptions(q.answer, q.wrongOptions)
+        }));
+    }
+
+    function updateScoreboard() {
+        document.getElementById('team1ScoreDisplay').textContent = team1Score;
+        document.getElementById('team2ScoreDisplay').textContent = team2Score;
+        document.getElementById('team1BuzzCount').textContent = team1BuzzWins;
+        document.getElementById('team2BuzzCount').textContent = team2BuzzWins;
+        document.getElementById('team1Card').classList.toggle('buzzed', buzzedTeam === 'team1');
+        document.getElementById('team2Card').classList.toggle('buzzed', buzzedTeam === 'team2');
+        document.getElementById('roundNum').textContent = currentRound + 1;
+        document.getElementById('totalRounds').textContent = TOTAL_ROUNDS;
+    }
+
+    function startGame() {
+        document.getElementById('startScreen').style.display = 'none';
+        document.getElementById('gameScreen').style.display = 'block';
+        prepareQuestions();
+        currentRound = 0;
+        team1Score = 0; team2Score = 0; team1BuzzWins = 0; team2BuzzWins = 0;
+        gameEnded = false;
+        startRound();
+    }
+
+    function startRound() {
+        if (gameEnded) return;
+        buzzedTeam = null;
+        stealTeam = null;
+        phase = 'buzzing';
+        currentQ = currentQuestions[currentRound];
+
+        updateScoreboard();
+        document.getElementById('statusBanner').textContent = '📢 Both teams — get ready to BUZZ!';
+        document.getElementById('questionText').textContent = currentQ.question;
+        document.getElementById('feedbackMsg').textContent = '';
+        document.getElementById('feedbackMsg').className = 'feedback-msg';
+
+        document.getElementById('buzzerRow').style.display = 'flex';
+        document.getElementById('buzzBtn1').disabled = false;
+        document.getElementById('buzzBtn2').disabled = false;
+
+        const grid = document.getElementById('optionsGrid');
+        grid.innerHTML = '';
+        currentQ.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn locked';
+            btn.textContent = opt;
+            btn.disabled = true;
+            grid.appendChild(btn);
+        });
+
+        runTimer(BUZZ_TIME, () => {
+            if (phase === 'buzzing') {
+                document.getElementById('statusBanner').textContent = "⏰ Nobody buzzed in time!";
+                revealAnswer(null);
+            }
+        });
+    }
+
+    function runTimer(duration, onExpire) {
+        clearInterval(timerInterval);
+        timeLeft = duration;
+        const bar = document.getElementById('timerBar');
+        bar.style.width = '100%';
+        bar.style.background = 'linear-gradient(90deg,#43a047,#c0ca33)';
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            const pct = Math.max(0, (timeLeft / duration) * 100);
+            bar.style.width = pct + '%';
+            if (pct < 35) bar.style.background = 'linear-gradient(90deg,#e53935,#ff9800)';
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                onExpire();
+            }
+        }, 1000);
+    }
+
+    function pressBuzzer(team) {
+        if (phase !== 'buzzing' || gameEnded) return;
+        clearInterval(timerInterval);
+        buzzedTeam = team;
+        phase = 'answering';
+        if (team === 'team1') team1BuzzWins++; else team2BuzzWins++;
+        updateScoreboard();
+
+        document.getElementById('buzzerRow').style.display = 'none';
+        document.getElementById('statusBanner').textContent =
+            (team === 'team1' ? '🟥 Team 1 buzzed in first! Choose your answer:' : '🟦 Team 2 buzzed in first! Choose your answer:');
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('locked');
+            btn.onclick = () => submitAnswer(btn, team, false);
+        });
+
+        runTimer(ANSWER_TIME, () => {
+            if (phase === 'answering') {
+                document.getElementById('statusBanner').textContent = "⏰ Time's up!";
+                handleWrongOrTimeout(team, false);
+            }
+        });
+    }
+
+    function submitAnswer(btnEl, team, isSteal) {
+        if ((phase !== 'answering' && phase !== 'stealing') || gameEnded) return;
+        clearInterval(timerInterval);
+        const correct = btnEl.textContent === currentQ.answer;
+        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+        if (correct) {
+            btnEl.classList.add('correct');
+            const pts = isSteal ? 2 : 3;
+            if (team === 'team1') team1Score += pts; else team2Score += pts;
+            updateScoreboard();
+            const fb = document.getElementById('feedbackMsg');
+            fb.textContent = (isSteal ? '🎯 STOLEN! ' : '✅ Correct! ') + (team === 'team1' ? 'Team 1' : 'Team 2') + ' scores +' + pts + '!';
+            fb.className = 'feedback-msg ' + (isSteal ? 'steal' : 'success');
+            document.getElementById('statusBanner').textContent = '';
+            setTimeout(nextRound, 1800);
+        } else {
+            btnEl.classList.add('wrong');
+            handleWrongOrTimeout(team, isSteal);
+        }
+    }
+
+    function handleWrongOrTimeout(team, wasSteal) {
+        const fb = document.getElementById('feedbackMsg');
+        if (!wasSteal) {
+            const opponent = team === 'team1' ? 'team2' : 'team1';
+            fb.textContent = (team === 'team1' ? 'Team 1' : 'Team 2') + ' didn\'t get it — ' + (opponent === 'team1' ? 'Team 1' : 'Team 2') + ' can STEAL!';
+            fb.className = 'feedback-msg fail';
+            phase = 'stealing';
+            stealTeam = opponent;
+            document.getElementById('statusBanner').textContent =
+                (opponent === 'team1' ? '🟥 Team 1' : '🟦 Team 2') + ' — STEAL attempt! Choose the answer:';
+
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if (!btn.classList.contains('wrong')) {
+                    btn.disabled = false;
+                    btn.onclick = () => submitAnswer(btn, opponent, true);
+                }
+            });
+            runTimer(STEAL_TIME, () => {
+                if (phase === 'stealing') {
+                    document.getElementById('statusBanner').textContent = "⏰ Steal time's up!";
+                    revealAnswer(null);
+                }
+            });
+        } else {
+            fb.textContent = 'Steal attempt failed too! No one scores this round.';
+            fb.className = 'feedback-msg fail';
+            revealAnswer(null, true);
+        }
+    }
+
+    function revealAnswer(dummy, alreadyShownFeedback) {
+        phase = 'resolved';
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.disabled = true;
+            if (btn.textContent === currentQ.answer) btn.classList.add('correct');
+        });
+        if (!alreadyShownFeedback) {
+            const fb = document.getElementById('feedbackMsg');
+            fb.textContent = 'The correct answer was: ' + currentQ.answer;
+            fb.className = 'feedback-msg fail';
+        }
+        setTimeout(nextRound, 2000);
+    }
+
+    function nextRound() {
+        currentRound++;
+        if (currentRound >= TOTAL_ROUNDS) {
+            endGame();
+        } else {
+            startRound();
+        }
+    }
+
+    function endGame() {
+        gameEnded = true;
+        clearInterval(timerInterval);
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('endScreen').style.display = 'block';
+
+        const titleEl = document.getElementById('endTitle');
+        const reasonEl = document.getElementById('endReason');
+        if (team1Score > team2Score) {
+            titleEl.textContent = '🟥 Team 1 Wins! 🏆';
+            reasonEl.textContent = 'Fastest fingers and sharpest minds win the day!';
+        } else if (team2Score > team1Score) {
+            titleEl.textContent = '🟦 Team 2 Wins! 🏆';
+            reasonEl.textContent = 'Fastest fingers and sharpest minds win the day!';
+        } else {
+            titleEl.textContent = "🤝 It's a Draw!";
+            reasonEl.textContent = 'Both teams were evenly matched!';
+        }
+        document.getElementById('endScore').innerHTML =
+            'Final Score — Team 1: ' + team1Score + ' &nbsp;|&nbsp; Team 2: ' + team2Score +
+            '<br>Buzzed in first — Team 1: ' + team1BuzzWins + ' &nbsp;|&nbsp; Team 2: ' + team2BuzzWins;
+    }
+</script>
+</body>
+</html>
